@@ -382,7 +382,7 @@ let opts = { pais:'CO', retCO:11, reteIVA:false, ica:0, noExento:false };
 // ---------- helpers ----------
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fmtCOP(v){ return "$" + Math.round(v).toLocaleString("es-CO"); }
-function fmtUSD(v){ return "US$" + v.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function fmtUSD(v){ return "US$" + v.toLocaleString("es-CO", {minimumFractionDigits:2, maximumFractionDigits:2}); }
 function mostrar(valorCOP){ return moneda === "USD" ? fmtUSD(valorCOP / trm) : fmtCOP(valorCOP); }
 function aCOP(v){ return moneda === "USD" ? v * trm : v; }
 function parseMoney(v){ const t = String(v == null ? '' : v).replace(/\./g,'').replace(',', '.'); return parseFloat(t) || 0; }
@@ -634,7 +634,7 @@ function renderCalc(){
     if(precio === 0){ err.textContent = 'El precio no puede ser 0.'; renderFact('fact-calc', 0); return; }
     const margen = (precio - costo) / precio * 100, utilidad = precio - costo;
     precioBase = precio;
-    results.innerHTML = resultBlock('Margen', margen.toFixed(2) + '%', margen>=0?'pos':'neg') + resultBlock('Utilidad', mostrar(utilidad), utilidad>=0?'pos':'neg');
+    results.innerHTML = resultBlock('Margen', margen.toFixed(2).replace('.', ',') + '%', margen>=0?'pos':'neg') + resultBlock('Utilidad', mostrar(utilidad), utilidad>=0?'pos':'neg');
   }
   if(calcMode === 'costo'){
     const precio = aCOP(num('c_precio')), margen = num('c_margen');
@@ -658,7 +658,7 @@ function renderConsultor(){
   document.getElementById('consultor-results').innerHTML =
     resultBlock('Costo hora real', mostrar(costoHora)) +
     resultBlock('Margen por hora', mostrar(margenHora), margenHora>=0?'pos':'neg') +
-    resultBlock('Margen %', margenPct.toFixed(2) + '%', margenPct>=0?'pos':'neg') +
+    resultBlock('Margen %', margenPct.toFixed(2).replace('.', ',') + '%', margenPct>=0?'pos':'neg') +
     resultBlock('Costo empresa mensual', mostrar(costoReal));
 }
 
@@ -716,7 +716,7 @@ function renderProyecto(){
     resultBlock('Ingreso total (valor base)', mostrar(ingreso)) +
     resultBlock('Costo total', mostrar(costo)) +
     resultBlock('Margen', mostrar(margen), margen>=0?'pos':'neg') +
-    resultBlock('Margen %', margenPct.toFixed(2) + '%', margenPct>=0?'pos':'neg');
+    resultBlock('Margen %', margenPct.toFixed(2).replace('.', ',') + '%', margenPct>=0?'pos':'neg');
   renderFact('fact-proyecto', ingreso);
 }
 document.getElementById('pr-save').addEventListener('click', async ()=>{
@@ -838,7 +838,7 @@ function renderHistorial(){
         <td>${esc(h.proyecto)}</td>
         <td>${h.pais && paises[h.pais] ? esc(paises[h.pais].nombre) : '—'}</td>
         <td class="num">${fmtCOP(h.ingreso)}</td>
-        <td class="num">${h.margenPct.toFixed(2)}%</td>
+        <td class="num">${h.margenPct.toFixed(2).replace('.', ',')}%</td>
         <td class="num">${dash(h.bruto)}</td>
         <td class="num net">${dash(h.neto)}</td>
         <td class="del"><button class="remove-btn" data-del="${h.id}">Borrar</button></td>

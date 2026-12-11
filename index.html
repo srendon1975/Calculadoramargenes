@@ -56,7 +56,8 @@
   select, input[type=number], input[type=text]{ background:var(--panel-2); border:1px solid var(--line); color:var(--text); border-radius:7px; padding:8px 10px; font-size:14px; font-family:var(--mono); outline:none; }
   select{ font-family:var(--sans); cursor:pointer; }
   input[type=number]:focus, input[type=text]:focus, select:focus{ border-color:var(--accent); }
-  input[type=number]{ width:100%; }
+  input[type=number], input.money{ width:100%; }
+  .trmbar input.money{ width:110px; }
 
   .tabs{ display:flex; gap:2px; border-bottom:1px solid var(--line); margin-bottom:24px; overflow-x:auto; }
   .tab{ padding:10px 4px; margin-right:22px; color:var(--text-faint); font-size:14px; cursor:pointer; border-bottom:2px solid transparent; user-select:none; white-space:nowrap; }
@@ -177,7 +178,7 @@
     </div>
     <div class="field">
       <label>TRM manual (opcional)</label>
-      <input type="number" id="trmManual" step="1" placeholder="auto">
+      <input type="text" inputmode="decimal" autocomplete="off" class="money" id="trmManual" placeholder="auto">
     </div>
     <button id="trm-refresh">Actualizar TRM</button>
     <div class="readout" id="trmReadout">Cargando TRM…</div>
@@ -224,19 +225,19 @@
     </div>
     <div id="calc-precio" class="calc-mode">
       <div class="grid2">
-        <div class="field-block"><label>Costo</label><input type="number" id="p_costo" value="1000000"></div>
+        <div class="field-block"><label>Costo</label><input type="text" inputmode="decimal" autocomplete="off" class="money" id="p_costo" value="1000000"></div>
         <div class="field-block"><label>Margen deseado (%)</label><input type="number" id="p_margen" value="30"></div>
       </div>
     </div>
     <div id="calc-margen" class="calc-mode" style="display:none">
       <div class="grid2">
-        <div class="field-block"><label>Costo</label><input type="number" id="m_costo" value="1000000"></div>
-        <div class="field-block"><label>Precio de venta (sin impuestos)</label><input type="number" id="m_precio" value="1400000"></div>
+        <div class="field-block"><label>Costo</label><input type="text" inputmode="decimal" autocomplete="off" class="money" id="m_costo" value="1000000"></div>
+        <div class="field-block"><label>Precio de venta (sin impuestos)</label><input type="text" inputmode="decimal" autocomplete="off" class="money" id="m_precio" value="1400000"></div>
       </div>
     </div>
     <div id="calc-costo" class="calc-mode" style="display:none">
       <div class="grid2">
-        <div class="field-block"><label>Precio de venta (sin impuestos)</label><input type="number" id="c_precio" value="1400000"></div>
+        <div class="field-block"><label>Precio de venta (sin impuestos)</label><input type="text" inputmode="decimal" autocomplete="off" class="money" id="c_precio" value="1400000"></div>
         <div class="field-block"><label>Margen deseado (%)</label><input type="number" id="c_margen" value="30"></div>
       </div>
     </div>
@@ -250,10 +251,10 @@
   <div class="panel" id="panel-consultor">
     <h2>Rentabilidad por consultor</h2>
     <div class="grid2">
-      <div class="field-block"><label>Salario mensual</label><input type="number" id="cn_salario" value="10000000"></div>
+      <div class="field-block"><label>Salario mensual</label><input type="text" inputmode="decimal" autocomplete="off" class="money" id="cn_salario" value="10000000"></div>
       <div class="field-block"><label>Factor costo empresa (prestaciones, ej. 1.4)</label><input type="number" id="cn_factor" value="1.4" step="0.01"></div>
       <div class="field-block"><label>Horas facturables al mes</label><input type="number" id="cn_horas" value="140"></div>
-      <div class="field-block"><label>Tarifa de venta por hora</label><input type="number" id="cn_tarifa" value="120000"></div>
+      <div class="field-block"><label>Tarifa de venta por hora</label><input type="text" inputmode="decimal" autocomplete="off" class="money" id="cn_tarifa" value="120000"></div>
     </div>
     <div class="results" id="consultor-results"></div>
     <div class="note">Costo hora real = (salario × factor) / horas facturables.</div>
@@ -266,7 +267,7 @@
     <button class="add-btn" id="pr-add">+ Agregar consultor</button>
     <hr class="sep">
     <div class="grid2">
-      <div class="field-block"><label>Costos indirectos (overhead)</label><input type="number" id="pr-overhead" value="0"></div>
+      <div class="field-block"><label>Costos indirectos (overhead)</label><input type="text" inputmode="decimal" autocomplete="off" class="money" id="pr-overhead" value="0"></div>
       <div class="field-block"><label>Nombre del proyecto (opcional, para el historial)</label><input type="text" id="pr-nombre" placeholder="Ej. Postobón — assessment SAP"></div>
     </div>
     <div class="results" id="proyecto-results"></div>
@@ -285,7 +286,7 @@
       <label><input type="radio" name="pmodo" value="neto"> Quiero recibir este neto (calcular cuánto facturar)</label>
     </div>
     <div class="grid2">
-      <div class="field-block"><label id="pc-label">Valor base (sin impuestos)</label><input type="number" id="pc-valor" value="10000000"></div>
+      <div class="field-block"><label id="pc-label">Valor base (sin impuestos)</label><input type="text" inputmode="decimal" autocomplete="off" class="money" id="pc-valor" value="10000000"></div>
       <div class="field-block" style="display:flex;align-items:flex-end"><button class="ghost-btn" id="pc-usar-proy">Usar ingreso del proyecto</button></div>
     </div>
     <div class="tscroll"><div id="pc-table"></div></div>
@@ -384,7 +385,40 @@ function fmtCOP(v){ return "$" + Math.round(v).toLocaleString("es-CO"); }
 function fmtUSD(v){ return "US$" + v.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}); }
 function mostrar(valorCOP){ return moneda === "USD" ? fmtUSD(valorCOP / trm) : fmtCOP(valorCOP); }
 function aCOP(v){ return moneda === "USD" ? v * trm : v; }
-function num(id){ return parseFloat(document.getElementById(id).value) || 0; }
+function parseMoney(v){ const t = String(v == null ? '' : v).replace(/\./g,'').replace(',', '.'); return parseFloat(t) || 0; }
+function fmtNum(n){
+  n = Number(n) || 0;
+  const neg = n < 0, a = Math.abs(n);
+  const r = Math.round(a * 100) / 100;
+  const [ent, dec] = String(r).split('.');
+  return (neg ? '-' : '') + ent.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (dec ? ',' + dec : '');
+}
+function num(id){
+  const el = document.getElementById(id);
+  return el.classList.contains('money') ? parseMoney(el.value) : (parseFloat(el.value) || 0);
+}
+// formato de miles en vivo (punto) y decimales con coma
+document.addEventListener('input', e=>{
+  const el = e.target;
+  if(!el.classList || !el.classList.contains('money')) return;
+  const raw = el.value, pos = el.selectionStart == null ? raw.length : el.selectionStart;
+  const sig = raw.slice(0, pos).replace(/[^0-9,]/g, '').length;
+  let t = raw.replace(/[^0-9,]/g, '');
+  const ci = t.indexOf(',');
+  let ent = ci < 0 ? t : t.slice(0, ci);
+  let dec = ci < 0 ? null : t.slice(ci + 1).replace(/,/g, '').slice(0, 2);
+  ent = ent.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const out = ent + (dec !== null ? ',' + dec : '');
+  if(out !== raw){
+    el.value = out;
+    let c = 0, np = 0;
+    while(np < out.length && c < sig){ if(/[0-9,]/.test(out[np])) c++; np++; }
+    try{ el.setSelectionRange(np, np); }catch(_){}
+  }
+}, true);
+function formatMoneyInputs(){
+  document.querySelectorAll('input.money').forEach(el=>{ if(el.value !== '') el.value = fmtNum(parseFloat(el.value)); });
+}
 function pct(v){ return (Math.round(v*100)/100).toString().replace('.', ',') + '%'; }
 function resultBlock(label, value, cls){ return `<div class="result ${cls||''}"><div class="k">${label}</div><div class="v">${value}</div></div>`; }
 
@@ -642,15 +676,15 @@ function renderProyectoRows(){
         ${prRows.length > 1 ? `<button class="remove-btn" data-remove="${i}">Quitar</button>` : ''}
       </div>
       <div class="grid3">
-        <div class="field-block"><label>Tarifa por hora</label><input type="number" value="${r.tarifa}" data-field="tarifa" data-i="${i}"></div>
+        <div class="field-block"><label>Tarifa por hora</label><input type="text" inputmode="decimal" autocomplete="off" class="money" value="${fmtNum(r.tarifa)}" data-field="tarifa" data-i="${i}"></div>
         <div class="field-block"><label>Horas asignadas</label><input type="number" value="${r.horas}" data-field="horas" data-i="${i}"></div>
-        <div class="field-block"><label>Costo por hora</label><input type="number" value="${r.costoHora}" data-field="costoHora" data-i="${i}"></div>
+        <div class="field-block"><label>Costo por hora</label><input type="text" inputmode="decimal" autocomplete="off" class="money" value="${fmtNum(r.costoHora)}" data-field="costoHora" data-i="${i}"></div>
       </div>
     </div>`).join('');
   container.querySelectorAll('input').forEach(inp=>{
     inp.addEventListener('input', e=>{
       const i = parseInt(e.target.dataset.i), field = e.target.dataset.field;
-      prRows[i][field] = field === 'nombre' ? e.target.value : parseFloat(e.target.value) || 0;
+      prRows[i][field] = field === 'nombre' ? e.target.value : (field === 'horas' ? (parseFloat(e.target.value) || 0) : parseMoney(e.target.value));
       renderProyecto(); renderComparador();
     });
   });
@@ -723,7 +757,7 @@ document.getElementById('pc-valor').addEventListener('input', renderComparador);
 document.getElementById('pc-usar-proy').addEventListener('click', ()=>{
   const {ingreso} = calcProyecto();
   const v = moneda === 'USD' ? ingreso / trm : ingreso;
-  document.getElementById('pc-valor').value = Math.round(v * 100) / 100;
+  document.getElementById('pc-valor').value = fmtNum(v);
   document.querySelector('input[name=pmodo][value=base]').checked = true;
   pcModo = 'base';
   document.getElementById('pc-label').textContent = 'Valor base (sin impuestos)';
@@ -841,6 +875,7 @@ function renderAll(){
   renderCalc(); renderConsultor(); renderProyecto(); renderComparador();
 }
 async function startApp(){
+  formatMoneyInputs();
   await loadPrefs();
   buildPaisBar();
   renderTarifas();
